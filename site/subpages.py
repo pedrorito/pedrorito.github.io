@@ -50,14 +50,22 @@ def sup_names(e):   # supervisor first, then cosupervisors, in the order given i
 def sup_summary(e):   # thesis abstract as a toggle (same markup as the project details)
     return f'<details><summary>Summary</summary><p>{L(e["summary"])}</p></details>' if e.get('summary') else ''
 def sup_row(e):
-    chips = ''.join(f'<a class="badge project" href="projects.html#{p}">{E_(plabel(p))}</a>' for p in projs(e))
+    chips = []
+    for p in projs(e):
+        j = J.get(p, {})
+        lab, full = E_(plabel(p)), E_(clean(j.get('title', p)))
+        if p in LISTED_PROJECTS:   # link only to projects that have a row on projects.html (no dead anchors)
+            chips.append(f'<a class="badge project" data-project="{p}" href="projects.html#{p}" title="{full}">{lab}</a>')
+        else:
+            chips.append(f'<span class="badge project" data-project="{p}" title="{full}">{lab}</span>')
+    t = L(e.get('title')); url = e.get('url')
+    title = f'<a href="{E_(url)}">{t}</a>' if url else t
     return (f'      <tr id="{e["_key"]}"><td class="c-year" data-label="Period">{period(e.get("date"))}</td>'
-            f'<td class="c-title" data-label="Title"><span class="title">{L(e.get("title"))}</span><span class="authors">{authors(e)}</span>{sup_summary(e)}</td>'
+            f'<td class="c-title" data-label="Title"><span class="title">{title}</span><span class="authors">{authors(e)}</span>{sup_summary(e)}</td>'
             f'<td class="c-small" data-label="Supervisors">{sup_names(e) or L(e.get("role", "")).title() or NA}</td>'
             f'<td class="c-venue" data-label="Institution">{L(e.get("institution") or e.get("funder")) or NA}</td>'
             f'<td class="c-small" data-label="Status">{L(e.get("status", "")).title() or NA}</td>'
-            f'<td class="c-projects" data-label="Projects">{"<div class=badges>" + chips + "</div>" if chips else NA}</td>'
-            f'<td class="c-links" data-label="Links">' + (f'<a href="{E_(e["url"])}">Link</a>' if e.get('url') else NA) + '</td></tr>')
+            f'<td class="c-projects" data-label="Projects">{"<div class=\"badges\">" + "".join(chips) + "</div>" if chips else NA}</td></tr>')
 def sup_table(hid, heading, entries):
     if not entries:
         return (f'  <section class="pub-section" id="{hid}" aria-labelledby="h-{hid}">\n    <h2 id="h-{hid}">{heading} <span class="count-pill">0</span></h2>\n'
@@ -65,7 +73,7 @@ def sup_table(hid, heading, entries):
     return f'''  <section class="pub-section" id="{hid}" aria-labelledby="h-{hid}">
     <h2 id="h-{hid}">{heading} <span class="count-pill">{len(entries)}</span></h2>
     <div class="table-wrap"><table class="data"><caption class="visually-hidden">{heading}</caption>
-      <thead><tr><th scope="col">Period</th><th scope="col">Title &amp; student</th><th scope="col">Supervisors</th><th scope="col">Institution</th><th scope="col">Status</th><th scope="col">Projects</th><th scope="col">Links</th></tr></thead>
+      <thead><tr><th scope="col">Period</th><th scope="col">Title &amp; student</th><th scope="col">Supervisors</th><th scope="col">Institution</th><th scope="col">Status</th><th scope="col">Projects</th></tr></thead>
       <tbody>
 {chr(10).join(sup_row(e) for e in entries)}
       </tbody></table></div>
