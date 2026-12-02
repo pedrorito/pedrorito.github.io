@@ -90,7 +90,7 @@ open(os.path.join(OUT, 'supervision.html'), 'w').write(page_shell('Supervision',
 
 # ---------- bib/<key>.bib: per-entry BibTeX re-emitted with STANDARD fields only ----------
 # Never the raw CV files: custom fields (projects, award, pubstate, keywords, note, …) and % comments are dropped.
-PUBLIC = ['author', 'title', 'journal', 'booktitle', 'publisher', 'volume', 'number', 'pages', 'eid', 'date', 'location', 'doi', 'url', 'issn', 'isbn']
+PUBLIC = ['author', 'title', 'journal', 'booktitle', 'publisher', 'volume', 'number', 'pages', 'eid', 'date', 'location', 'doi', 'url', 'eprint', 'eprinttype', 'eprintclass', 'issn', 'isbn']
 os.makedirs(os.path.join(OUT, 'bib'), exist_ok=True)
 for k in pubs_listed:
     e = P[k]; fs = ',\n'.join(f'  {f} = {{{e[f]}}}' for f in PUBLIC if e.get(f))

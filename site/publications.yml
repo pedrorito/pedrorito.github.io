@@ -14,7 +14,7 @@
 # order = submitted, accepted, then newest first); numbering restarts per section.
 # Columns: any of  num, year, date, title, journal, publisher, volissue, pages, venue, event, location,
 #                  repository, projects, links
-#   title    = title + authors + status badge (Submitted/Accepted) + award badge
+#   title    = title + authors + status badge (Submitted/Accepted) + arXiv badge (if eprint) + award badge
 #   projects = project chips (-> projects.html#key); `fct` = funder badge, not a project
 #   journal/venue = name (journal -> homepage from `journals` below) + filter tag (?journal= / ?venue=)
 # status_filter: per-table status options (bib `pubstate`; no pubstate = published). Omit = no status filter (e.g. magazines: published only).

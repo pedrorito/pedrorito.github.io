@@ -111,6 +111,24 @@ def topics_of(e):   # bib `keywords` that are homepage topic ids, plus the area 
     out = [k for k in kw if k in SUB2AREA or k in SUB2AREA.values()]
     return list(dict.fromkeys(out + [SUB2AREA[k] for k in out if k in SUB2AREA]))
 def status(e): return e.get('pubstate', 'published')
+def arxiv_id(e):
+    """arXiv identifier from standard eprint fields, or from a 10.48550/arXiv DOI."""
+    et = (e.get('eprinttype') or '').lower()
+    if et in ('arxiv',) and e.get('eprint'):
+        return e['eprint'].strip()
+    m = re.match(r'10\.48550/arxiv\.(.+)$', (e.get('doi') or '').strip(), re.I)
+    return m.group(1).strip() if m else None
+def is_publisher_doi(e):
+    doi = (e.get('doi') or '').strip()
+    return bool(doi) and not doi.lower().startswith('10.48550/')
+def entry_url(e):
+    """Title link: publisher DOI, else the arXiv abs page, else the entry url."""
+    if is_publisher_doi(e):
+        return f"https://doi.org/{e['doi']}"
+    aid = arxiv_id(e)
+    if aid:
+        return f"https://arxiv.org/abs/{aid}"
+    return e.get('url')
 def filter_tag(kind, val, label):
     return (f'<a class="tag-filter" href="publications.html?{kind}={E_(val)}" data-filter="{kind}" data-value="{E_(val)}" '
             f'title="Show only {E_(label)}" aria-label="Filter: only {E_(label)}">{FUNNEL}</a>')
@@ -147,12 +165,16 @@ def cell(col, e, n):
                 out.append(f'<span class="badge project" data-project="{p}" title="{E_(clean(j.get("title", p)))}">{E_(plabel(p))}</span>')
         return 'c-projects', 'Projects', ('<div class="badges">' + ''.join(out) + '</div>') if out else NA
     if col == 'links':
-        # no standalone DOI/URL link: the title already links to https://doi.org/<doi> or, without a DOI, to the entry's url
+        # no standalone DOI/URL link: the title already links to the publisher DOI,
+        # or to the arXiv abs page, or to the entry's url
         return 'c-links', 'Links', f'<a href="bib/{e["_key"]}.bib">BibTeX</a>'
     if col == 'title':
-        t = L(e['title']); url = f"https://doi.org/{e['doi']}" if e.get('doi') else e.get('url')
+        t = L(e['title']); url = entry_url(e)
         b = []
         if st != 'published': b.append(f'<span class="badge status status-{st}">{STATUS[st]}</span>')
+        aid = arxiv_id(e)
+        if aid:
+            b.append(f'<a class="badge arxiv" href="https://arxiv.org/abs/{E_(aid)}" title="Preprint on arXiv">arXiv</a>')
         if e.get('award'):    b.append(f'<span class="badge award">{E_(e["award"])}</span>')
         return 'c-title', 'Title', (f'<span class="title">{f"<a href={chr(34)}{E_(url)}{chr(34)}>{t}</a>" if url else t}</span>'
                                     f'<span class="authors">{authors(e)}</span>' + (f'<div class="badges">{"".join(b)}</div>' if b else ''))
