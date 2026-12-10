@@ -154,6 +154,15 @@ def cell(col, e, n):
     if col == 'pages':
         p = L(e.get('pages') or (f"art. {e['eid']}" if e.get('eid') else ''))
         return 'c-small', 'Pages', p or NA
+    if col == 'patentids':
+        # bib `patentids` = "Country/region: number = URL; ..." -> one line per filing, number linked to its record
+        out = []
+        for part in [x.strip() for x in (e.get('patentids') or '').split(';') if x.strip()]:
+            label, _, url = part.partition(' = ')
+            region, _, num = label.rpartition(': ')
+            link = f'<a href="{E_(url.strip())}">{E_(num.strip())}</a>' if url.strip() else E_(num.strip())
+            out.append(f'<div class="patent-id"><span class="authors">{E_(region.strip())}</span> {link}</div>' if region else f'<div class="patent-id">{link}</div>')
+        return 'c-small', 'Patent numbers', ''.join(out) or NA
     if col == 'location':  return 'c-small', 'Location', L(e.get('location')) or NA
     if col == 'projects':
         out = []
@@ -181,7 +190,7 @@ def cell(col, e, n):
     raise KeyError(col)
 HEAD = {'num': '#', 'year': 'Year', 'date': 'Date', 'title': 'Title &amp; authors', 'journal': 'Journal', 'publisher': 'Publisher',
         'volissue': 'Vol. (Issue)', 'pages': 'Pages', 'venue': 'Venue', 'event': 'Event', 'location': 'Location',
-        'repository': 'Repository', 'projects': 'Projects', 'links': 'Links'}
+        'repository': 'Repository', 'patentids': 'Patent numbers', 'projects': 'Projects', 'links': 'Links'}
 
 NAV_ITEMS = [('index.html', 'About'), ('publications.html', 'Publications'), ('projects.html', 'Projects'), ('supervision.html', 'Supervision')]
 # Theme: default follows prefers-color-scheme; an explicit choice (toggle) is stored in localStorage and set as

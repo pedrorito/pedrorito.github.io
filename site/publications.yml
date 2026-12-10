@@ -34,7 +34,7 @@ sections:
     status_filter: [published, accepted, submitted]
   - id: patents
     heading: Patents
-    columns: [num, year, title, links]
+    columns: [num, year, title, patentids, links]
   - id: magazines
     heading: Magazines
     columns: [num, date, title, venue, publisher, projects, links]
