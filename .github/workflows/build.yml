@@ -1,6 +1,6 @@
 # Builds pedrorito.me from the private CV repo and deploys to GitHub Pages.
 # Builds pedrorito.me from the PRIVATE CV repo pedrorito/pedrorito-cv and deploys to GitHub Pages.
-# Repo layout:  CNAME, README.md, tw/ (untouched)  +  .github/workflows/build.yml  +  site/ (generator .py, *.yml, *.tpl.html, style.css, site.js, img/, favicon/ -> copied to the site root by the generator)
+# Repo layout:  CNAME, README.md, tw/ and .well-known/ (untouched)  +  .github/workflows/build.yml  +  site/ (generator .py, *.yml, *.tpl.html, style.css, site.js, img/, favicon/ -> copied to the site root by the generator)
 # Secret: CV_REPO_TOKEN = fine-grained PAT, resource owner pedrorito, repository access "Only select repositories:
 #         pedrorito-cv", permissions Contents: Read-only (+ Metadata: Read-only, automatic). Nothing else. Expiry ≤ 1 year.
 # Only generated HTML/CSS/JS and re-emitted per-entry bib files are published; raw .tex/.bib never leave the runner.
@@ -65,6 +65,7 @@ jobs:
           cp -a site/img _site/img
           cp CNAME _site/CNAME
           cp -a tw _site/tw
+          cp -a .well-known _site/.well-known   # Tesla Fleet API public key
           touch _site/.nojekyll
 
       - name: Guard - nothing raw from the CV repo is published
